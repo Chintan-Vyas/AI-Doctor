@@ -20,6 +20,8 @@ requests>=2.31.0
 numpy>=1.24.0
 soundfile>=0.12.1
 pydub>=0.25.1
-pyttsx3>=2.90
+# pyttsx3 is optional and only required when ENABLE_TTS=true.
+# It is intentionally excluded from backend Docker deployment to avoid
+# build/runtime failures in environments where eSpeak is unavailable.
 
 
