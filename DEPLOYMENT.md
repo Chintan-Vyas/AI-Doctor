@@ -34,4 +34,6 @@ If you deploy Ollama as a separate Render service, set the Ollama service to bin
 Then point the backend at the public Ollama URL, for example:
 - `https://ai-doctor-ollama.onrender.com`
 
-> For production, point OLLAMA_HOST to a reachable Ollama instance or a managed Ollama service.
+If your frontend gets an auto-generated Render URL (for example `https://ai-doctor-3-q66o.onrender.com`), set the backend `CORS_ORIGINS` environment variable to `*` or to the actual frontend URL.
+
+> For production, point `OLLAMA_HOST` to a reachable Ollama instance or a managed Ollama service.
