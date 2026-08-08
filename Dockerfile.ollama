@@ -1,3 +1,5 @@
 FROM ollama/ollama:latest
 
-CMD ["sh", "-c", "ollama serve & sleep 10 && ollama pull llava:7b && wait"]
+EXPOSE 11434
+
+CMD ["sh", "-c", "OLLAMA_HOST=0.0.0.0:${PORT:-11434} ollama serve"]

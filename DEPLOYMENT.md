@@ -27,4 +27,11 @@
   - OLLAMA_HOST for the backend
   - CORS_ORIGINS for browser access
 
+### Ollama on Render
+If you deploy Ollama as a separate Render service, set the Ollama service to bind to Render's port via:
+- `OLLAMA_HOST=0.0.0.0:${PORT:-11434}`
+
+Then point the backend at the public Ollama URL, for example:
+- `https://ai-doctor-ollama.onrender.com`
+
 > For production, point OLLAMA_HOST to a reachable Ollama instance or a managed Ollama service.

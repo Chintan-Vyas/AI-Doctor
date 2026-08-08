@@ -4,10 +4,8 @@ services:
     env: docker
     dockerfilePath: ./Dockerfile.ollama
     plan: standard
-    dockerCommand: ollama serve
-    envVars:
-      - key: OLLAMA_HOST
-        value: 0.0.0.0
+    dockerCommand: sh -c "OLLAMA_HOST=0.0.0.0:${PORT:-11434} ollama serve"
+    envVars: []
 
   - type: web
     name: ai-doctor-backend
