@@ -1,0 +1,122 @@
+import os
+import uuid
+import shutil
+from fastapi import APIRouter, UploadFile, File, HTTPException
+from app.core.medical_guard import assess_medical_risk
+from app.core.memory import add_message, build_prompt_with_memory
+
+import whisper
+import ollama
+
+from app.core.tts_engine import generate_voice
+from app.core import AUDIO_DIR
+
+
+
+# ---------------------------
+# Router
+# ---------------------------
+router = APIRouter(prefix="/voice", tags=["Voice"])
+
+# ---------------------------
+# Load Whisper lazily (on first use)
+# ---------------------------
+stt_model = None
+
+
+def get_stt_model():
+    global stt_model
+    if stt_model is None:
+        stt_model = whisper.load_model("base")
+    return stt_model
+
+# ---------------------------
+# TTS setup (using core engine)
+# ---------------------------
+# TTS is now imported from app.core.tts_engine
+
+
+# ---------------------------
+# Voice Endpoint
+# ---------------------------
+@router.post("/")
+async def voice(audio: UploadFile = File(...),
+                 session_id: str = "default"):
+    # Check FFmpeg
+    if not shutil.which("ffmpeg"):
+        raise HTTPException(
+            status_code=503,
+            detail="FFmpeg not found. Please install FFmpeg and add it to PATH."
+        )
+
+    os.makedirs(AUDIO_DIR, exist_ok=True)
+
+    # Save uploaded audio
+    ext = audio.filename.split(".")[-1]
+    audio_name = f"{uuid.uuid4()}.{ext}"
+    audio_path = os.path.join(AUDIO_DIR, audio_name)
+
+    with open(audio_path, "wb") as f:
+        f.write(await audio.read())
+
+    # ---------------------------
+    # Speech → Text
+    # ---------------------------
+    try:
+        result = get_stt_model().transcribe(audio_path)
+        transcript = result.get("text", "").strip()
+        add_message(session_id, "user", transcript)
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        try:
+            os.remove(audio_path)
+        except:
+            pass
+
+    if not transcript:
+        raise HTTPException(status_code=400, detail="Could not transcribe audio")
+
+    # ---------------------------
+    # Medical AI Response
+    # ---------------------------
+    system_prompt = (
+        "You are an AI medical assistant. "
+        "You provide general medical information only. "
+        "You do not diagnose or prescribe medication. "
+        "Always advise consulting a qualified doctor."
+    )
+
+    messages = build_prompt_with_memory(session_id, system_prompt)
+
+    llm_response = ollama.chat(
+        model="llava:7b",
+        messages=messages
+    )
+
+    # Handle both dict and object responses
+    if isinstance(llm_response, dict):
+        analysis = llm_response.get("message", {}).get("content", "")
+    else:
+        analysis = getattr(getattr(llm_response, "message", None), "content", "") or ""
+    
+    add_message(session_id, "assistant", analysis)
+    risk_assessment = assess_medical_risk(transcript)
+
+
+    # ---------------------------
+    # Text → Speech
+    # ---------------------------
+    try:
+        audio_reply_path = generate_voice(analysis)
+    except Exception as e:
+        audio_reply_path = None
+
+    return {
+        "transcript": transcript,
+        "analysis": analysis,
+        "risk_level": risk_assessment["level"],
+        "safety_notice": risk_assessment["message"],
+        "audio_reply": audio_reply_path
+    }

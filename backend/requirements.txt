@@ -1,0 +1,44 @@
+# ===========================
+# Core Backend
+# ===========================
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
+pydantic==2.6.4
+python-multipart==0.0.9
+python-dotenv
+loguru
+
+# ===========================
+# Ollama / LLM
+# ===========================
+ollama>=0.3.0
+requests>=2.31.0
+
+# ===========================
+# AI / ML Core
+# ===========================
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+transformers>=4.37.0
+accelerate>=0.27.0
+sentencepiece>=0.1.99
+numpy>=1.24.0
+scipy>=1.11.0
+tqdm
+
+# ===========================
+# Vision
+# ===========================
+pillow>=10.0.0
+opencv-python>=4.9.0.80
+
+# ===========================
+# Speech (Voice & STT)
+# ===========================
+openai-whisper
+soundfile
+pydub
+pyttsx3
+
+

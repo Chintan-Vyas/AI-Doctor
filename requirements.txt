@@ -1,0 +1,64 @@
+# ===========================
+# AI-Doctor Complete Requirements
+# ===========================
+# This file includes all dependencies for backend, frontend, and audio processing
+# Python 3.11+ recommended
+
+# === Core Backend ===
+# Web framework and ASGI server
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
+pydantic==2.6.4
+python-multipart==0.0.9
+
+# Configuration and utilities
+python-dotenv>=1.0.0
+loguru>=0.7.0
+
+# === LLM / Ollama Integration ===
+# Open-source LLM inference engine integration
+ollama>=0.3.0
+requests>=2.31.0
+
+# === AI / ML Core ===
+# Deep learning frameworks and utilities
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+
+# Transformers and model utilities
+transformers>=4.37.0
+accelerate>=0.27.0
+sentencepiece>=0.1.99
+
+# Scientific and numerical computing
+numpy>=1.24.0
+scipy>=1.11.0
+tqdm>=4.66.0
+
+# === Vision & Image Processing ===
+# Medical image analysis
+pillow>=10.0.0
+opencv-python>=4.9.0.80
+
+# === Speech Processing ===
+# Speech-to-Text (STT)
+openai-whisper>=20240101
+
+# Text-to-Speech (TTS)
+pyttsx3>=2.90
+
+# Audio file handling
+soundfile>=0.12.1
+pydub>=0.25.1
+
+# === Frontend (Streamlit) ===
+# Web UI framework
+streamlit>=1.28.0
+
+# Real-time web communication
+streamlit-webrtc>=0.47.0
+websockets>=12.0
+av>=11.0.0
+
+

@@ -1,0 +1,53 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+.cursor/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Uploaded / generated media (keep folders via .gitkeep)
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/audio/*
+!backend/data/audio/.gitkeep
+backend/data/tts/*
+!backend/data/tts/.gitkeep
+backend/app/data/
+backend/backend/
+
+# Logs / caches
+*.log
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local lock dumps / backups (optional clutter)
+freeze.lock.txt
+main_backup.py
+README_old.md
+
+# Streamlit
+.streamlit/secrets.toml
