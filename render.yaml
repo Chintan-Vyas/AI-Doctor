@@ -4,6 +4,7 @@ services:
     env: docker
     dockerfilePath: ./Dockerfile.ollama
     plan: standard
+    dockerCommand: ollama serve
     envVars:
       - key: OLLAMA_HOST
         value: 0.0.0.0
@@ -14,6 +15,7 @@ services:
     dockerfilePath: ./Dockerfile.backend
     plan: free
     healthCheckPath: /health
+    dockerCommand: sh -c "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
     envVars:
       - key: HOST
         value: 0.0.0.0
@@ -31,6 +33,7 @@ services:
     env: docker
     dockerfilePath: ./Dockerfile.frontend
     plan: free
+    dockerCommand: sh -c "streamlit run streamlit_app.py --server.address 0.0.0.0 --server.port ${PORT:-8501}"
     envVars:
       - key: PORT
         value: 10000
