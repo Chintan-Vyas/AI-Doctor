@@ -13,14 +13,12 @@ services:
     dockerfilePath: ./Dockerfile.backend
     plan: free
     healthCheckPath: /health
-    dockerCommand: sh -c "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+    dockerCommand: sh -c "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"
     envVars:
       - key: HOST
         value: 0.0.0.0
-      - key: PORT
-        value: 10000
       - key: OLLAMA_HOST
-        value: https://ai-doctor-ollama.onrender.com
+        value: http://ai-doctor-ollama.onrender.com
       - key: OLLAMA_MODEL
         value: llava:7b
       - key: CORS_ORIGINS
@@ -33,9 +31,7 @@ services:
     env: docker
     dockerfilePath: ./Dockerfile.frontend
     plan: free
-    dockerCommand: sh -c "streamlit run streamlit_app.py --server.address 0.0.0.0 --server.port ${PORT:-8501}"
+    dockerCommand: sh -c "streamlit run streamlit_app.py --server.address 0.0.0.0 --server.port ${PORT}"
     envVars:
-      - key: PORT
-        value: 10000
       - key: BACKEND_URL
         value: https://ai-doctor-backend.onrender.com
