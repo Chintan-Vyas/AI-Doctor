@@ -1,10 +1,9 @@
 """Core config and shared logic."""
-import os
+from app.core.config import get_settings
 
-# Backend root (parent of app/)
-BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Uploads directory: backend/data/uploads/
-UPLOADS_DIR = os.path.join(BACKEND_ROOT, "data", "uploads")
+_settings = get_settings()
 
-# Audio directory: backend/data/audio/
-AUDIO_DIR = os.path.join(BACKEND_ROOT, "data", "audio")
+BACKEND_ROOT = str(_settings.BACKEND_ROOT)
+UPLOADS_DIR = str(_settings.UPLOADS_DIR)
+AUDIO_DIR = str(_settings.AUDIO_DIR)
+TTS_DIR = str(_settings.TTS_DIR)

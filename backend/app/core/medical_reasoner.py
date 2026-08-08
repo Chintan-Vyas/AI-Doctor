@@ -1,7 +1,6 @@
 import requests
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL = "llava:7b"
+from app.core.config import get_settings
 
 SYSTEM_PROMPT = """
 You are an AI medical assistant.
@@ -14,14 +13,17 @@ Analyze the patient's symptoms and:
 Be careful, calm, and supportive.
 """
 
+
 def analyze_symptoms(symptoms: str) -> str:
+    settings = get_settings()
+    url = f"{settings.OLLAMA_HOST.rstrip('/')}/api/generate"
     payload = {
-        "model": MODEL,
+        "model": settings.OLLAMA_MODEL,
         "prompt": SYSTEM_PROMPT + "\nPatient says: " + symptoms,
-        "stream": False
+        "stream": False,
     }
 
-    response = requests.post(OLLAMA_URL, json=payload, timeout=120)
+    response = requests.post(url, json=payload, timeout=settings.OLLAMA_TIMEOUT)
     response.raise_for_status()
 
     return response.json()["response"]
