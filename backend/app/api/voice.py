@@ -5,11 +5,15 @@ from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.core.medical_guard import assess_medical_risk
 from app.core.memory import add_message, build_prompt_with_memory
 
-import whisper
-import ollama
+try:
+    import whisper
+except Exception:  # pragma: no cover - optional dependency for deployment
+    whisper = None
 
 from app.core.tts_engine import generate_voice
 from app.core import AUDIO_DIR
+from app.core.config import get_settings
+from app.core.llm import chat, extract_content
 
 
 
@@ -26,8 +30,10 @@ stt_model = None
 
 def get_stt_model():
     global stt_model
+    if whisper is None:
+        raise RuntimeError("Whisper is not installed in this deployment")
     if stt_model is None:
-        stt_model = whisper.load_model("base")
+        stt_model = whisper.load_model(get_settings().WHISPER_MODEL)
     return stt_model
 
 # ---------------------------
@@ -90,17 +96,8 @@ async def voice(audio: UploadFile = File(...),
 
     messages = build_prompt_with_memory(session_id, system_prompt)
 
-    llm_response = ollama.chat(
-        model="llava:7b",
-        messages=messages
-    )
-
-    # Handle both dict and object responses
-    if isinstance(llm_response, dict):
-        analysis = llm_response.get("message", {}).get("content", "")
-    else:
-        analysis = getattr(getattr(llm_response, "message", None), "content", "") or ""
-    
+    llm_response = chat(messages=messages)
+    analysis = extract_content(llm_response)
     add_message(session_id, "assistant", analysis)
     risk_assessment = assess_medical_risk(transcript)
 

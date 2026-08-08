@@ -6,13 +6,18 @@ import io
 import os
 from fastapi import APIRouter, WebSocket, HTTPException
 from fastapi.responses import StreamingResponse
-import whisper
-import ollama
 import asyncio
+
+try:
+    import whisper
+except Exception:  # pragma: no cover - optional dependency for deployment
+    whisper = None
 
 from app.core.memory import add_message, build_prompt_with_memory
 from app.core.medical_guard import assess_medical_risk
 from app.core.tts_engine import generate_voice, generate_voice_chunked
+from app.core.config import get_settings
+from app.core.llm import get_ollama_client
 
 router = APIRouter(prefix="/stream", tags=["Streaming"])
 
@@ -23,8 +28,10 @@ stt_model = None
 def get_stt_model():
     """Lazy load Whisper model on first use."""
     global stt_model
+    if whisper is None:
+        raise RuntimeError("Whisper is not installed in this deployment")
     if stt_model is None:
-        stt_model = whisper.load_model("base")
+        stt_model = whisper.load_model(get_settings().WHISPER_MODEL)
     return stt_model
 
 
@@ -57,10 +64,11 @@ async def stream_chat(
         messages = build_prompt_with_memory(session_id, system_prompt)
         
         # Get response from Ollama
-        response = ollama.chat(
-            model="llava:7b",
+        client = get_ollama_client()
+        response = client.chat(
+            model=get_settings().OLLAMA_MODEL,
             messages=messages,
-            stream=True
+            stream=True,
         )
         
         # Stream response text and optionally voice
@@ -188,10 +196,11 @@ async def websocket_chat(websocket: WebSocket):
                 messages = build_prompt_with_memory(session_id, system_prompt)
                 
                 # Get response from Ollama with streaming
-                response = ollama.chat(
-                    model="llava:7b",
+                client = get_ollama_client()
+                response = client.chat(
+                    model=get_settings().OLLAMA_MODEL,
                     messages=messages,
-                    stream=True
+                    stream=True,
                 )
                 
                 # Stream text response
