@@ -25,6 +25,8 @@ services:
         value: llava:7b
       - key: CORS_ORIGINS
         value: https://ai-doctor-frontend.onrender.com
+      - key: ENABLE_TTS
+        value: false
 
   - type: web
     name: ai-doctor-frontend

@@ -15,7 +15,6 @@ except Exception:  # pragma: no cover - optional dependency for deployment
 
 from app.core.memory import add_message, build_prompt_with_memory
 from app.core.medical_guard import assess_medical_risk
-from app.core.tts_engine import generate_voice, generate_voice_chunked
 from app.core.config import get_settings
 from app.core.llm import get_ollama_client
 
@@ -89,6 +88,7 @@ async def stream_chat(
                 if use_voice and full_text.strip():
                     try:
                         # Generate voice file
+                        from app.core.tts_engine import generate_voice
                         audio_file = generate_voice(full_text, rate=speech_rate)
                         
                         # Read and stream audio
@@ -137,6 +137,7 @@ async def speak_text(
         speed = max(75, min(300, speed))
         
         # Generate audio
+        from app.core.tts_engine import generate_voice
         audio_file = generate_voice(text, rate=speed)
         
         # Return audio file as streaming response
@@ -221,6 +222,7 @@ async def websocket_chat(websocket: WebSocket):
                 if use_voice and full_text.strip():
                     try:
                         # Generate audio file
+                        from app.core.tts_engine import generate_voice
                         audio_file = generate_voice(full_text, rate=speech_rate)
                         
                         # Send audio data

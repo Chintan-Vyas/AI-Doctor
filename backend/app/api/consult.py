@@ -11,7 +11,6 @@ except Exception:  # pragma: no cover - optional dependency for deployment
 
 from app.core.memory import add_message, build_prompt_with_memory
 from app.core.medical_guard import assess_medical_risk
-from app.core.tts_engine import generate_voice
 from app.core import UPLOADS_DIR, AUDIO_DIR
 from app.core.config import get_settings
 from app.core.llm import chat, extract_content
@@ -155,7 +154,11 @@ async def consult(
     # ---------------------------
     audio_reply = None
     if speak:
-        audio_reply = generate_voice(analysis)
+        try:
+            from app.core.tts_engine import generate_voice
+            audio_reply = generate_voice(analysis)
+        except Exception:
+            audio_reply = None
 
     return {
         "analysis": analysis,

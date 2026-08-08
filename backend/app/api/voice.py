@@ -10,7 +10,6 @@ try:
 except Exception:  # pragma: no cover - optional dependency for deployment
     whisper = None
 
-from app.core.tts_engine import generate_voice
 from app.core import AUDIO_DIR
 from app.core.config import get_settings
 from app.core.llm import chat, extract_content
@@ -105,9 +104,11 @@ async def voice(audio: UploadFile = File(...),
     # ---------------------------
     # Text → Speech
     # ---------------------------
+    audio_reply_path = None
     try:
+        from app.core.tts_engine import generate_voice
         audio_reply_path = generate_voice(analysis)
-    except Exception as e:
+    except Exception:
         audio_reply_path = None
 
     return {
