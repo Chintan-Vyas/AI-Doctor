@@ -1,5 +1,14 @@
 services:
   - type: web
+    name: ai-doctor-ollama
+    env: docker
+    dockerfilePath: ./Dockerfile.ollama
+    plan: standard
+    envVars:
+      - key: OLLAMA_HOST
+        value: 0.0.0.0
+
+  - type: web
     name: ai-doctor-backend
     env: docker
     dockerfilePath: ./Dockerfile.backend
@@ -11,7 +20,7 @@ services:
       - key: PORT
         value: 10000
       - key: OLLAMA_HOST
-        value: http://ollama:11434
+        value: https://ai-doctor-ollama.onrender.com
       - key: OLLAMA_MODEL
         value: llava:7b
       - key: CORS_ORIGINS
