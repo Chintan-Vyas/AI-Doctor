@@ -113,7 +113,7 @@ st.markdown("""
 # ============================================================
 # BACKEND CONFIG
 # ============================================================
-BACKEND_BASE_URL = "http://127.0.0.1:8000"
+BACKEND_BASE_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
 CONSULT_ENDPOINT = f"{BACKEND_BASE_URL}/consult/"
 CHAT_ENDPOINT = f"{BACKEND_BASE_URL}/chat"
 VISION_ENDPOINT = f"{BACKEND_BASE_URL}/vision"
